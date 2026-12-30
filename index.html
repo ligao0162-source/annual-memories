@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><title>年度记忆 · 回忆书桌</title>
+<link rel="stylesheet" href="desk/desk.css"><script type="importmap">{"imports":{"three":"./desk/vendor/three.module.js","three/addons/":"./desk/vendor/addons/"}}</script>
+</head><body>
+<section id="desk" aria-label="可以探索的三维回忆书桌">
+<canvas id="world" aria-label="拖动改变视角，点击桌面物件"></canvas>
+<picture id="arrival" aria-hidden="true"><source media="(orientation:portrait)" srcset="desk/portrait-entry.jpg"><img fetchpriority="high" src="desk/wide-entry.jpg" alt=""></picture>
+<div class="controls"><button hidden id="walk" type="button">走近书桌</button><button id="back" type="button" hidden>返回房间</button><p id="hint">拖动探索 · 点击礼物 · 滚轮走近</p></div>
+<div id="toast" role="status"></div>
+<div id="hotspot" hidden><button id="open-book" type="button">打开年度回忆册</button><small>轻触封面，解锁你的2026</small></div>
+<div id="blessing" hidden><h2>祝愿你2027心想事成</h2><button id="again" type="button">再看一次年度记忆</button></div>
+</section>
+<section id="memory" hidden aria-label="年度记忆"><div class="memory-bar"><button id="return-desk">返回</button><div><span>2026 · MEMENTOS</span><h2>年度记忆</h2></div><p>请上传十二张图片，查看你的年度记忆颜色。</p></div><iframe id="film" title="年度记忆十二幕" allow="fullscreen" referrerpolicy="no-referrer"></iframe></section>
+<noscript>请启用浏览器 JavaScript 来体验。<a href="card.html">十二幕预览</a></noscript>
+<script type="module" src="desk/finale.js"></script><script type="module" src="desk/entry.js"></script></body></html>

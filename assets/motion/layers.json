@@ -1,0 +1,506 @@
+{
+  "begin": {
+    "hero-left": {
+      "file": "assets/motion/begin-hero-left.webp",
+      "box": [
+        62.67,
+        532,
+        124.67,
+        182.67
+      ]
+    },
+    "hero-right": {
+      "file": "assets/motion/begin-hero-right.webp",
+      "box": [
+        488.67,
+        504,
+        218.67,
+        186
+      ]
+    },
+    "detail-left": {
+      "file": "assets/motion/begin-detail-left.webp",
+      "box": [
+        154,
+        736,
+        86,
+        94.67
+      ]
+    },
+    "detail-right": {
+      "file": "assets/motion/begin-detail-right.webp",
+      "box": [
+        480,
+        760.67,
+        77.33,
+        96
+      ]
+    },
+    "cover-left": {
+      "file": "assets/motion/begin-cover-left.webp",
+      "box": [
+        242.67,
+        513.33,
+        122.67,
+        216
+      ]
+    },
+    "cover-right": {
+      "file": "assets/motion/begin-cover-right.webp",
+      "box": [
+        357.33,
+        513.33,
+        122.67,
+        216
+      ]
+    }
+  },
+  "heal": {
+    "hero-left": {
+      "file": "assets/motion/heal-hero-left.webp",
+      "box": [
+        0,
+        437.33,
+        187.33,
+        282
+      ]
+    },
+    "hero-right": {
+      "file": "assets/motion/heal-hero-right.webp",
+      "box": [
+        520,
+        516,
+        140.67,
+        228.67
+      ]
+    },
+    "detail-left": {
+      "file": "assets/motion/heal-detail-left.webp",
+      "box": [
+        162.67,
+        754.67,
+        82.67,
+        116.67
+      ]
+    },
+    "detail-right": {
+      "file": "assets/motion/heal-detail-right.webp",
+      "box": [
+        474,
+        762.67,
+        92,
+        110
+      ]
+    },
+    "cover-left": {
+      "file": "assets/motion/heal-cover-left.webp",
+      "box": [
+        242.67,
+        513.33,
+        122.67,
+        216
+      ]
+    },
+    "cover-right": {
+      "file": "assets/motion/heal-cover-right.webp",
+      "box": [
+        357.33,
+        513.33,
+        122.67,
+        216
+      ]
+    }
+  },
+  "passion": {
+    "hero-left": {
+      "file": "assets/motion/passion-hero-left.webp",
+      "box": [
+        50.67,
+        436,
+        154.67,
+        292
+      ]
+    },
+    "hero-right": {
+      "file": "assets/motion/passion-hero-right.webp",
+      "box": [
+        501.33,
+        508.67,
+        196,
+        217.33
+      ]
+    },
+    "detail-left": {
+      "file": "assets/motion/passion-detail-left.webp",
+      "box": [
+        151.33,
+        766.67,
+        102.67,
+        103.33
+      ]
+    },
+    "detail-right": {
+      "file": "assets/motion/passion-detail-right.webp",
+      "box": [
+        484.67,
+        747.33,
+        91.33,
+        130
+      ]
+    },
+    "cover-left": {
+      "file": "assets/motion/passion-cover-left.webp",
+      "box": [
+        242.67,
+        513.33,
+        122.67,
+        216
+      ]
+    },
+    "cover-right": {
+      "file": "assets/motion/passion-cover-right.webp",
+      "box": [
+        357.33,
+        513.33,
+        122.67,
+        216
+      ]
+    }
+  },
+  "courage": {
+    "hero-left": {
+      "file": "assets/motion/courage-hero-left.webp",
+      "box": [
+        65.33,
+        464,
+        108.67,
+        272.67
+      ]
+    },
+    "hero-right": {
+      "file": "assets/motion/courage-hero-right.webp",
+      "box": [
+        506.67,
+        566,
+        159.33,
+        173.33
+      ]
+    },
+    "detail-left": {
+      "file": "assets/motion/courage-detail-left.webp",
+      "box": [
+        146,
+        761.33,
+        114,
+        114
+      ]
+    },
+    "detail-right": {
+      "file": "assets/motion/courage-detail-right.webp",
+      "box": [
+        476,
+        756,
+        80,
+        110.67
+      ]
+    },
+    "cover-left": {
+      "file": "assets/motion/courage-cover-left.webp",
+      "box": [
+        242.67,
+        513.33,
+        122.67,
+        216
+      ]
+    },
+    "cover-right": {
+      "file": "assets/motion/courage-cover-right.webp",
+      "box": [
+        357.33,
+        513.33,
+        122.67,
+        216
+      ]
+    }
+  },
+  "growth": {
+    "hero-left": {
+      "file": "assets/motion/growth-hero-left.webp",
+      "box": [
+        22,
+        500.67,
+        193.33,
+        209.33
+      ]
+    },
+    "hero-right": {
+      "file": "assets/motion/growth-hero-right.webp",
+      "box": [
+        522.67,
+        516,
+        159.33,
+        240.67
+      ]
+    },
+    "detail-left": {
+      "file": "assets/motion/growth-detail-left.webp",
+      "box": [
+        159.33,
+        750.67,
+        87.33,
+        132
+      ]
+    },
+    "detail-right": {
+      "file": "assets/motion/growth-detail-right.webp",
+      "box": [
+        448.67,
+        775.33,
+        126.67,
+        88.67
+      ]
+    },
+    "cover-left": {
+      "file": "assets/motion/growth-cover-left.webp",
+      "box": [
+        242.67,
+        513.33,
+        122.67,
+        216
+      ]
+    },
+    "cover-right": {
+      "file": "assets/motion/growth-cover-right.webp",
+      "box": [
+        357.33,
+        513.33,
+        122.67,
+        216
+      ]
+    }
+  },
+  "ease": {
+    "hero-left": {
+      "file": "assets/motion/ease-hero-left.webp",
+      "box": [
+        0,
+        571.33,
+        231.33,
+        152
+      ]
+    },
+    "hero-right": {
+      "file": "assets/motion/ease-hero-right.webp",
+      "box": [
+        500,
+        598,
+        184.67,
+        130
+      ]
+    },
+    "detail-left": {
+      "file": "assets/motion/ease-detail-left.webp",
+      "box": [
+        150.67,
+        771.33,
+        101.33,
+        82
+      ]
+    },
+    "detail-right": {
+      "file": "assets/motion/ease-detail-right.webp",
+      "box": [
+        480.67,
+        771.33,
+        92,
+        88.67
+      ]
+    },
+    "cover-left": {
+      "file": "assets/motion/ease-cover-left.webp",
+      "box": [
+        242.67,
+        513.33,
+        122.67,
+        216
+      ]
+    },
+    "cover-right": {
+      "file": "assets/motion/ease-cover-right.webp",
+      "box": [
+        357.33,
+        513.33,
+        122.67,
+        216
+      ]
+    }
+  },
+  "together": {
+    "hero-left": {
+      "file": "assets/motion/together-hero-left.webp",
+      "box": [
+        32,
+        520.67,
+        185.33,
+        208.67
+      ]
+    },
+    "hero-right": {
+      "file": "assets/motion/together-hero-right.webp",
+      "box": [
+        518.67,
+        508.67,
+        146.67,
+        199.33
+      ]
+    },
+    "detail-left": {
+      "file": "assets/motion/together-detail-left.webp",
+      "box": [
+        162.67,
+        770,
+        130.67,
+        98
+      ]
+    },
+    "detail-right": {
+      "file": "assets/motion/together-detail-right.webp",
+      "box": [
+        470.67,
+        766.67,
+        103.33,
+        92
+      ]
+    },
+    "cover-left": {
+      "file": "assets/motion/together-cover-left.webp",
+      "box": [
+        242.67,
+        513.33,
+        122.67,
+        216
+      ]
+    },
+    "cover-right": {
+      "file": "assets/motion/together-cover-right.webp",
+      "box": [
+        357.33,
+        513.33,
+        122.67,
+        216
+      ]
+    }
+  },
+  "shine": {
+    "hero-left": {
+      "file": "assets/motion/shine-hero-left.webp",
+      "box": [
+        44.67,
+        551.33,
+        146.67,
+        147.33
+      ]
+    },
+    "hero-right": {
+      "file": "assets/motion/shine-hero-right.webp",
+      "box": [
+        498.67,
+        513.33,
+        164.67,
+        187.33
+      ]
+    },
+    "detail-left": {
+      "file": "assets/motion/shine-detail-left.webp",
+      "box": [
+        161.33,
+        774.67,
+        83.33,
+        85.33
+      ]
+    },
+    "detail-right": {
+      "file": "assets/motion/shine-detail-right.webp",
+      "box": [
+        470.67,
+        762,
+        92,
+        113.33
+      ]
+    },
+    "cover-left": {
+      "file": "assets/motion/shine-cover-left.webp",
+      "box": [
+        242.67,
+        513.33,
+        122.67,
+        216
+      ]
+    },
+    "cover-right": {
+      "file": "assets/motion/shine-cover-right.webp",
+      "box": [
+        357.33,
+        513.33,
+        122.67,
+        216
+      ]
+    }
+  },
+  "keepsake": {
+    "hero-left": {
+      "file": "assets/motion/keepsake-hero-left.webp",
+      "box": [
+        17.33,
+        544.67,
+        219.33,
+        170.67
+      ]
+    },
+    "hero-right": {
+      "file": "assets/motion/keepsake-hero-right.webp",
+      "box": [
+        515.33,
+        542.67,
+        170,
+        150
+      ]
+    },
+    "detail-left": {
+      "file": "assets/motion/keepsake-detail-left.webp",
+      "box": [
+        154,
+        736,
+        86,
+        94.67
+      ]
+    },
+    "detail-right": {
+      "file": "assets/motion/keepsake-detail-right.webp",
+      "box": [
+        495.33,
+        756.67,
+        60,
+        122
+      ]
+    },
+    "cover-left": {
+      "file": "assets/motion/keepsake-cover-left.webp",
+      "box": [
+        242.67,
+        513.33,
+        122.67,
+        216
+      ]
+    },
+    "cover-right": {
+      "file": "assets/motion/keepsake-cover-right.webp",
+      "box": [
+        357.33,
+        513.33,
+        122.67,
+        216
+      ]
+    }
+  }
+}

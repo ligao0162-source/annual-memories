@@ -1,0 +1,15 @@
+Uses MediaPipe Vision Tasks 0.10.22-rc.20250304 (Apache License 2.0).
+https://www.npmjs.com/package/@mediapipe/tasks-vision/v/0.10.22-rc.20250304
+https://github.com/google-ai-edge/mediapipe
+Copyright Google LLC and MediaPipe authors.
+Selfie Segmenter Square TFLite model (Apache License 2.0, model weights included).
+Official source: https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite
+Confirmation from project team: https://github.com/google-ai-edge/mediapipe/issues/6404
+Model metadata embedded labels.txt: selfie (single foreground confidence score).
+Runtime and models are hosted alongside website. Processing is performed locally; no inference APIs or user-photo uploads are required.
+
+DeepLab-v3 (FP32, 257x257), Google MediaPipe Image Segmenter, Apache-2.0.
+Official unmodified fallback model for general photos. Only "person" is used.
+https://storage.googleapis.com/mediapipe-models/image_segmenter/deeplab_v3/float32/latest/deeplab_v3.tflite
+https://huggingface.co/litert-community/MediaPipe-ImageSegmenter-DeepLab-V3
+https://github.com/google-ai-edge/mediapipe/blob/master/mediapipe/tasks/web/vision/image_segmenter/image_segmenter.ts
