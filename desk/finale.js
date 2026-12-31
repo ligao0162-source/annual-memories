@@ -20,23 +20,25 @@ function sparks(){
  requestAnimationFrame(draw)}
  requestAnimationFrame(draw);
 }
-// Prepare both album leaves once, before the iframe releases its decoded photos.
-function makePages(images){
- return [0,1].map(side=>{
-  const page=document.createElement('canvas');page.width=512;page.height=694;
-  const c=page.getContext('2d');c.fillStyle=side?'#ede1e9':'#f6e7db';c.fillRect(0,0,512,694);
-  images.slice(side*6,side*6+6).forEach((im,i)=>{
-   if(!im)return;
-   const s=Math.min(228/im.width,210/im.height);
-   const w=im.width*s,h=im.height*s;
-   c.drawImage(im,132+i%2*248-w/2,123+Math.floor(i/2)*224-h/2,w,h);
-  });
-  return page
- })
+function makeFilm(images){
+ const film=document.createElement('div');film.id='memory-finale-film';film.setAttribute('aria-hidden','true');
+ const rotor=document.createElement('div');rotor.className='film-rotor';film.append(rotor);
+ images.filter(Boolean).forEach((im,i,frames)=>{
+  const cell=document.createElement('div');cell.className='film-cell';
+  cell.style.setProperty('--angle',i*30+'deg');
+  cell.style.setProperty('--level',i-(frames.length-1)/2);
+  const picture=document.createElement('canvas');picture.width=270;picture.height=164;
+  const ctx=picture.getContext('2d');
+  ctx.fillStyle='#211816';ctx.fillRect(0,0,picture.width,picture.height);
+  const scale=Math.min(picture.width/im.width,picture.height/im.height);
+  const w=im.width*scale,h=im.height*scale;
+  ctx.drawImage(im,(picture.width-w)/2,(picture.height-h)/2,w,h);
+  cell.append(picture);rotor.append(cell);
+ });
+ return film;
 }
 const paint=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
 window.MemoryFinale={
- pages:[],
  bind(frame,swap,reveal){
   if(frame.dataset.bound)return;frame.dataset.bound='1';
   frame.addEventListener('load',()=>{
@@ -44,20 +46,28 @@ window.MemoryFinale={
    win.addEventListener('film-start',()=>memory.classList.add('cinema'));
    win.addEventListener('film-exit',()=>memory.classList.remove('cinema'));
    win.addEventListener('film-finish',()=>{
-    this.pages=makePages(win.MemoryDeskBridge.spread());
-    this.play(swap,reveal)
+    this.play(swap,reveal,win.MemoryDeskBridge.spread())
    })
   })
  },
- async play(swap,reveal){
+ async play(swap,reveal,images=[]){
   if(active)return;active=true;
+  const film=makeFilm(images);
   const phase=s=>document.documentElement.dataset.finale=s;
   overlay.hidden=false;overlay.className='fog-in';phase('fog');
   await Promise.all(overlay.getAnimations().map(a=>a.finished.catch(()=>{})));
   phase('covered');await paint();
   try{swap()}catch(e){console.error('Return transition:',e)}
-  await paint();overlay.className='fog-out';phase('reveal');
-  await delay(reduced()?90:640);reveal();sparks();
-  await delay(reduced()?200:1300);overlay.hidden=true;overlay.className='';phase('done');active=false
+  await paint();
+  const duration=reduced()?380:3700;
+  if(film.querySelector('.film-cell')){
+   document.body.append(film);
+   phase('film');
+  }
+  overlay.className='fog-out';
+  await delay(film.isConnected?duration:reduced()?90:640);
+  film.remove();overlay.hidden=true;overlay.className='';
+  phase('reveal');reveal();sparks();
+  await delay(reduced()?200:1050);phase('done');active=false
  }
 };

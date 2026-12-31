@@ -30,6 +30,15 @@ body:has(#memory:not([hidden])) #desk{visibility:visible;pointer-events:none;fil
 #memory-finale-fog.fog-out{animation:fogLeave 1.6s ease both}
 #memory-finale-fog.fog-out i{animation:fogFlowOut 1.6s ease both}
 #memory-finale-sparks{position:fixed;z-index:75;inset:0;width:100%;height:100%;pointer-events:none}
+#memory-finale-film{position:fixed;z-index:72;inset:0;pointer-events:none;perspective:900px;overflow:hidden}
+#memory-finale-film .film-rotor{--radius:clamp(108px,28vmin,200px);position:absolute;left:50%;top:52%;width:0;height:0;transform-style:preserve-3d;animation:filmRise 3.7s linear both}
+#memory-finale-film .film-cell{position:absolute;left:0;top:0;width:calc(var(--radius)*.56);aspect-ratio:1.28;box-sizing:border-box;background:#382722;border:1px solid #8f6b50;border-radius:2px;box-shadow:0 4px 14px #28130d50;transform:translate(-50%,-50%) translateY(calc(var(--level)*var(--radius)*.105)) rotateY(var(--angle)) translateZ(var(--radius)) rotateZ(11deg)}
+#memory-finale-film .film-cell canvas{position:absolute;left:4%;top:16%;width:92%;height:68%;display:block;object-fit:contain}
+#memory-finale-film .film-cell::before,#memory-finale-film .film-cell::after{content:"";position:absolute;left:3%;right:3%;height:8%;border-radius:2px;background:repeating-linear-gradient(90deg,#eddbb8 0 7%,transparent 7% 14%);opacity:.93}
+#memory-finale-film .film-cell::before{top:4%}
+#memory-finale-film .film-cell::after{bottom:4%}
+@keyframes filmRise{0%{opacity:0;transform:translateY(32dvh) rotateX(-11deg) rotateY(-65deg) scale(.84)}24%{opacity:1;transform:translateY(7dvh) rotateX(-12deg) rotateY(54deg)}64%{opacity:1;transform:translateY(-14dvh) rotateX(-15deg) rotateY(244deg)}100%{opacity:0;transform:translateY(-84dvh) rotateX(-17deg) rotateY(425deg) scale(.78)}}
+@media(prefers-reduced-motion:reduce){#memory-finale-film .film-rotor{animation:none;transform:rotateX(-12deg) rotateY(-20deg)}}
 @keyframes fogRise{0%{opacity:0;background:#ffffff00}65%{opacity:.87}100%{opacity:1;background:#fff}}
 @keyframes fogLeave{0%{opacity:1;background:#fff}30%{opacity:.7}100%{opacity:0;background:#ffffff00}}
 @keyframes fogFlow{0%{translate:-30% 20%;scale:.75}100%{translate:26% -20%;scale:1.5}}

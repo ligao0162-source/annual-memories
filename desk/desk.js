@@ -124,18 +124,6 @@ controls.addEventListener('end',()=>{
  zoomIntent=false;
 });
 document.addEventListener('keydown',e=>{if(filmActive||failedVisuals)return;if(e.key.toLowerCase()==='w'&&mode!=='top')approach();if(e.key==='Escape'&&mode!=='far')retreat()});
-let photoMeshes=[];
-function memoryInserts(){
- for(const m of photoMeshes){scene.remove(m);m.material.map.dispose();m.material.dispose();m.geometry.dispose()}
- photoMeshes=[];
- window.MemoryFinale.pages.forEach((cv,i)=>{
-  const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;
-  const mesh=new T.Mesh(new T.PlaneGeometry(.341,.462),new T.MeshStandardMaterial({map:tex,roughness:.93}));
-  mesh.rotation.x=-Math.PI/2;mesh.position.set(i?.649:.071,1.502,-.468);mesh.receiveShadow=true;
-  scene.add(mesh);photoMeshes.push(mesh);
- });
- needsRender=true;
-}
 const frame=$('film');let frameLoaded=false;
 function launchMemory(){
  filmActive=true;$('memory').hidden=false;$('blessing').hidden=true;$('hotspot').hidden=true;$('desk').setAttribute('aria-hidden','true');
@@ -151,7 +139,7 @@ $('open-book').onclick=openAlbum;$('again').onclick=launchMemory;
 function showBlessing(){$('blessing').classList.add('celebrate');$('blessing').hidden=false;$('hint').textContent='回忆已珍藏 · 2027，万事如意'}
 function returnToDesk(success,deferBlessing=false){
  if(!filmActive)return;let bridge=frame.contentWindow?.MemoryDeskBridge;
- try{if(success)memoryInserts();if(bridge?.state().playing)bridge.exit()}catch{}
+ try{if(bridge?.state().playing)bridge.exit()}catch{}
  filmActive=false;needsRender=true;$('memory').hidden=true;$('memory').classList.remove('cinema');$('desk').removeAttribute('aria-hidden');finished=finished||success;closedBook.visible=false;album.visible=true;setMode('top');overhead();$('hotspot').hidden=finished;
  if(success){$('blessing').hidden=deferBlessing;if(!deferBlessing)showBlessing();}
  else{$('hotspot').hidden=false}
