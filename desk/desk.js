@@ -94,6 +94,7 @@ function approach(){
 }
 function retreat(){
  if(tween||opening||filmActive)return;
+ MemoryFinale.clearFilm();
  finished=false;
  if(mode==='top')animateCamera(nearPos,nearTarget,'near',980);
  else animateCamera(farPos(),center,'far');
@@ -126,6 +127,7 @@ controls.addEventListener('end',()=>{
 document.addEventListener('keydown',e=>{if(filmActive||failedVisuals)return;if(e.key.toLowerCase()==='w'&&mode!=='top')approach();if(e.key==='Escape'&&mode!=='far')retreat()});
 const frame=$('film');let frameLoaded=false;
 function launchMemory(){
+ MemoryFinale.clearFilm();
  filmActive=true;$('memory').hidden=false;$('blessing').hidden=true;$('hotspot').hidden=true;$('desk').setAttribute('aria-hidden','true');
  if(!frameLoaded){frame.src='card.html?from=desk';frameLoaded=true}
  MemoryFinale.bind(frame,()=>returnToDesk(true,true),showBlessing)
@@ -137,11 +139,23 @@ function openAlbum(){
 }
 $('open-book').onclick=openAlbum;$('again').onclick=launchMemory;
 function showBlessing(){$('blessing').classList.add('celebrate');$('blessing').hidden=false;$('hint').textContent='回忆已珍藏 · 2027，万事如意'}
+let albumPhotos=[];
+function restoreAlbumPhotos(){
+ for(const photo of albumPhotos){
+  scene.remove(photo);photo.geometry.dispose();photo.material.map.dispose();photo.material.dispose();
+ }
+ albumPhotos=MemoryFinale.pages.map((page,i)=>{
+  const map=new T.CanvasTexture(page);map.colorSpace=T.SRGBColorSpace;
+  const photo=new T.Mesh(new T.PlaneGeometry(.341,.462),new T.MeshStandardMaterial({map,transparent:true,roughness:.93}));
+  photo.rotation.x=-Math.PI/2;photo.position.set(i?.649:.071,1.502,-.468);
+  scene.add(photo);return photo;
+ });
+}
 function returnToDesk(success,deferBlessing=false){
  if(!filmActive)return;let bridge=frame.contentWindow?.MemoryDeskBridge;
  try{if(bridge?.state().playing)bridge.exit()}catch{}
  filmActive=false;needsRender=true;$('memory').hidden=true;$('memory').classList.remove('cinema');$('desk').removeAttribute('aria-hidden');finished=finished||success;closedBook.visible=false;album.visible=true;setMode('top');overhead();$('hotspot').hidden=finished;
- if(success){$('blessing').hidden=deferBlessing;if(!deferBlessing)showBlessing();}
+ if(success){restoreAlbumPhotos();$('blessing').hidden=deferBlessing;if(!deferBlessing)showBlessing();}
  else{$('hotspot').hidden=false}
 }
 $('return-desk').onclick=()=>returnToDesk(false);
@@ -164,7 +178,7 @@ Promise.all([loadModel('desk/desk.glb'),loadModel('desk/room.glb'),loadModel('de
  for(let i=spots.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[spots[j],spots[i]]=[spots[i],spots[j]]}
  const shades=['#d9b0bc','#a9bed0','#d0b3da','#dec693','#a9c4b6','#e7b3ac'];
  spots.slice(0,6).forEach(([x,z],i)=>cloneGift(props.get('gift'),.46+Math.random()*.16,x+(Math.random()-.5)*.062,z+(Math.random()-.5)*.18,(Math.random()-.5)*1.25,shades[i],'gift'+i));
- const gift=props.get('gift');gift.position.x=-.54;gift.position.z=-.32;
+ const gift=props.get('gift');
  decorate(scene,deskModel,register);
  const surfaceRay=new T.Raycaster(new T.Vector3(0,2,0),new T.Vector3(0,-1,0));
  const table=props.get('table');table.updateWorldMatrix(true,true);

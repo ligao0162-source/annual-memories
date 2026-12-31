@@ -67,7 +67,11 @@ export function lightRoom(scene,props,chandelier) {
     if(!wall)patch.rotation.x=-Math.PI/2;
     scene.add(patch);
   };
-  for(const [x,z,w,d] of [[-.54,-.32,.92,.78],[1.32,-.79,.73,.65],[.7,-.99,.36,.32],[.20,-1.03,.4,.36],[-.74,-.86,.36,.36]]){
+  const gift=props.get('gift')?.position;
+  const lampBase=props.get('lamp')?.position;
+  if(gift)contact(gift.x,1.349,gift.z,.92,.78,.25);
+  if(lampBase)contact(lampBase.x,1.349,lampBase.z,.36,.36,.25);
+  for(const [x,z,w,d] of [[1.32,-.79,.73,.65],[.7,-.99,.36,.32],[.20,-1.03,.4,.36]]){
     contact(x,1.349,z,w,d,.25);
   }
   contact(.38,.071,-.14,3.38,2.38,.31);
@@ -80,7 +84,7 @@ export function lightRoom(scene,props,chandelier) {
     contact(x-.06,y-.06,-2.417,w,h,.30,true);
   }
   const lamp=new T.PointLight('#ffcf83',.34,1.15,1.5);
-  lamp.position.set(-.74,1.82,-.82);
+  if(lampBase)lamp.position.set(lampBase.x,1.82,lampBase.z+.04);
   scene.add(lamp);
   const crystalLight=new T.PointLight('#fff1d1',1.18,2.9,1.5);
   crystalLight.position.set(.35,3.7,-.4);

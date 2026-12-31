@@ -7,6 +7,7 @@ const stage=$('fallback-stage');stage.style.gridTemplateColumns='minmax(0,1fr)';
 const badge=document.createElement('span');badge.id='compat-badge';badge.textContent='轻量模式';stage.after(badge);
 let meta={},view='side',finished=false,bookOpen=false,filmActive=false,frameLoaded=false,changing=false,toastTimer=null;
 const imageFiles={side:'room-near.webp',top:'top.webp',open:'open.webp'};
+const assetPath=view=>'desk/fallback/'+imageFiles[view]+'?v=8lite-finale';
 const labels={table:'书桌',gift:'缎带礼物',gift0:'缎带礼物',gift1:'缎带礼物',gift2:'缎带礼物',gift3:'缎带礼物',gift4:'缎带礼物',carousel:'微缩音乐盒',lamp:'丝绸台灯',cup:'瓷茶杯',letter:'封蜡信笺',stamp:'火漆印章',pen:'金边钢笔',notes:'叠放便笺',locket:'珐琅吊坠',flowers:'桌边花束',album:'年度回忆册'};
 const sceneNames=['side','top','open'],imgs={};
 function notify(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),1500)}
@@ -16,25 +17,30 @@ function makeTargets(){let box=$('fallback-view');for(const el of box.querySelec
  if(key==='album'&&view==='open')[x,y,w,h]=[.336,.352,.317,.28];
  if(w<.012||h<.012)continue;const b=document.createElement('button');b.className='target';b.setAttribute('aria-label',labels[key]||key);b.dataset.object=key;
  Object.assign(b.style,{left:x*100+'%',top:y*100+'%',width:w*100+'%',height:h*100+'%',zIndex:key==='table'?0:i+1+(key==='gift'?30:0)});
- b.style.setProperty('--texture','url("desk/fallback/'+imageFiles[view]+'")');b.style.setProperty('--size',(100/w)+'% '+(100/h)+'%');b.style.setProperty('--position',(w<.999?x/(1-w)*100:0)+'% '+(h<.999?y/(1-h)*100:0)+'%');
+ b.style.setProperty('--texture','url("'+assetPath(view)+'")');b.style.setProperty('--size',(100/w)+'% '+(100/h)+'%');b.style.setProperty('--position',(w<.999?x/(1-w)*100:0)+'% '+(h<.999?y/(1-h)*100:0)+'%');
  b.onclick=()=>{if(changing)return;if(key==='table'){if(view==='side')approachFlow();else box.animate([{transform:'scale(1)'},{transform:'scale(1.008)'},{transform:'scale(1)'}],420);return}if(key==='album'){if(view==='side')approachFlow();else launchBook();return}b.classList.remove('wiggle');void b.offsetWidth;b.classList.add('wiggle');setTimeout(()=>b.classList.remove('wiggle'),880)};box.append(b)}
 }
 function sync(){const overhead=view!=='side';$('back').hidden=!overhead;$('back').textContent='回到近景';$('hotspot').hidden=!overhead||finished;$('hint').textContent=overhead?'触碰桌上小物 · 点开中间回忆册':'点击桌面查看相册'}
+function syncAlbum(){
+ const stageView=$('fallback-view');
+ for(const page of stageView.querySelectorAll('.memory-album-page'))page.remove();
+ if(view==='open')stageView.append(...MemoryFinale.pages);
+}
 function show(next,instant=false){
  if(!sceneNames.includes(next))return;changing=true;
- const box=$('fallback-view');const apply=()=>{view=next;const im=$('fallback-photo');const src='desk/fallback/'+imageFiles[view];if(im.getAttribute('src')!==src)im.src=src;if(view!=='side'||im.classList.contains('decoded'))stage.style.setProperty('--room-image','url("'+src+'")');const a=view==='side'?1.6:4/3;box.style.aspectRatio=String(a);box.style.gridArea='1 / 1';box.style.width='min('+(view==='open'&&finished?'174':view==='top'||view==='open'?'124':'100')+'vw,'+(a*100)+'dvh)';makeTargets();sync();box.classList.remove('transition');changing=false};
+ const box=$('fallback-view');const apply=()=>{view=next;const im=$('fallback-photo');const src=assetPath(view);if(im.getAttribute('src')!==src)im.src=src;if(view!=='side'||im.classList.contains('decoded'))stage.style.setProperty('--room-image','url("'+src+'")');const a=view==='side'?1.6:4/3;box.style.aspectRatio=String(a);box.style.gridArea='1 / 1';box.style.width='min('+(view==='open'&&finished?'174':view==='top'||view==='open'?'124':'100')+'vw,'+(a*100)+'dvh)';makeTargets();sync();syncAlbum();box.classList.remove('transition');changing=false};
  if(instant)apply();else{box.classList.add('transition');setTimeout(apply,350)}
 }
 function approachFlow(){if(!changing&&view==='side')show(bookOpen?'open':'top')}
-$('back').onclick=()=>{if(view==='side'||changing)return;finished=false;show('side');$('blessing').hidden=true};
+$('back').onclick=()=>{if(view==='side'||changing)return;MemoryFinale.clearFilm();finished=false;show('side');$('blessing').hidden=true};
 stage.addEventListener('wheel',e=>{e.preventDefault();if(e.deltaY<0&&view==='side')approachFlow();else if(e.deltaY>0&&view!=='side')$('back').click()},{passive:false});
 document.addEventListener('keydown',e=>{if(filmActive)return;if(e.key.toLowerCase()==='w')approachFlow();if(e.key==='Escape')$('back').click()});
 const frame=$('film');
 function launchBook(){if(changing||filmActive)return;if(!bookOpen){bookOpen=true;show('open');setTimeout(launchMemory,650)}else launchMemory()}
 $('open-book').onclick=launchBook;$('again').onclick=launchMemory;
-function launchMemory(){filmActive=true;$('memory').hidden=false;$('blessing').hidden=true;$('desk').setAttribute('aria-hidden','true');if(!frameLoaded){frame.src='card.html?from=desk&v=8lite-share';frameLoaded=true}
+function launchMemory(){MemoryFinale.clearFilm();filmActive=true;$('memory').hidden=false;$('blessing').hidden=true;$('desk').setAttribute('aria-hidden','true');if(!frameLoaded){frame.src='card.html?from=desk&v=8lite-finale';frameLoaded=true}
  MemoryFinale.bind(frame,()=>returnToDesk(true,true),showBlessing)}
 function showBlessing(){$('blessing').classList.add('celebrate');$('blessing').hidden=false;$('hint').textContent='回忆已珍藏 · 2027，万事如意'}
 function returnToDesk(success,deferBlessing=false){if(!filmActive)return;let bridge=frame.contentWindow?.MemoryDeskBridge;try{if(bridge?.state().playing)bridge.exit()}catch{}filmActive=false;$('memory').hidden=true;$('memory').classList.remove('cinema');$('desk').removeAttribute('aria-hidden');bookOpen=true;finished=finished||success;show('open',true);$('blessing').hidden=!success||deferBlessing;if(success){$('hotspot').hidden=true;if(!deferBlessing)showBlessing()}}
 $('return-desk').onclick=()=>returnToDesk(false);
-(async()=>{try{const res=await fetch('desk/fallback/hotspots.json');if(!res.ok)throw new Error('hotspots missing');meta=await res.json();show('side',true);const preload=()=>{for(const k of sceneNames.filter(k=>k!=='side')){let im=new Image();im.src='desk/fallback/'+imageFiles[k];imgs[k]=im}};const firstImage=$('fallback-photo');const later=()=>('requestIdleCallback'in window?requestIdleCallback(preload,{timeout:1500}):setTimeout(preload,0));if(firstImage.complete&&firstImage.naturalWidth)later();else firstImage.addEventListener('load',later,{once:true})}catch(e){notify('房间互动暂未加载，请刷新重试。');const link=document.createElement('a');link.href='card.html';link.textContent='打开十二幕贺卡';link.style.cssText='position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:4;background:#fff9ed;padding:12px;border-radius:20px';document.getElementById('desk').append(link);console.error(e)}})()
+(async()=>{try{const res=await fetch('desk/fallback/hotspots.json?v=8lite-finale');if(!res.ok)throw new Error('hotspots missing');meta=await res.json();show('side',true);const preload=()=>{for(const k of sceneNames.filter(k=>k!=='side')){let im=new Image();im.src=assetPath(k);imgs[k]=im}};const firstImage=$('fallback-photo');const later=()=>('requestIdleCallback'in window?requestIdleCallback(preload,{timeout:1500}):setTimeout(preload,0));if(firstImage.complete&&firstImage.naturalWidth)later();else firstImage.addEventListener('load',later,{once:true})}catch(e){notify('房间互动暂未加载，请刷新重试。');const link=document.createElement('a');link.href='card.html';link.textContent='打开十二幕贺卡';link.style.cssText='position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:4;background:#fff9ed;padding:12px;border-radius:20px';document.getElementById('desk').append(link);console.error(e)}})()

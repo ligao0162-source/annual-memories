@@ -240,15 +240,14 @@ function flyToken(ctx,from,to,t,backward){
 }
 
 function changeSheet(delta){
- if(!story?.cinema||story.finished||story.phase==='handoff'||story.phase==='collection')return;
+ if(!story?.cinema||story.finished||story.phase==='handoff')return;
  const next=story.index+delta;
  if(next<0||(story.preview&&next>=story.order.length))return;
  story.waiting=false;
  story.paused=false;
  if(next>=story.order.length){
-  if(theme==='keepsake'){
-   story.phase='collection';story.elapsed=0;story.lastStamp=null;
-  }else story.finished=true;
+  story.finished=true;story.phase='done';
+  if(theme==='keepsake')signalFilm('finish');
   return;
  }
  story.phase='handoff';
@@ -278,13 +277,6 @@ function cinTick(now){
   const next=story.destination;
   flyToken(filmContext($('flight-layer')),theme,story.order[next],t,next<story.index);
   if(t===1){CIN.current=1-CIN.current;enterCin(next)}
- }else if(story.phase==='collection'){
-  const progress=reduced()?1:u(elapsed,0,1520);
-  if(!story.collected)renderPage(CIN.slots[CIN.current],theme,1,0,'',0,progress);
-  story.collected=progress===1;
-  if(elapsed>=(reduced()?1800:3250)){
-   story.finished=true;story.phase='done';signalFilm('finish');
-  }
  }else{
   const scene=STORY.scenes[theme];
   const duration=reduced()?0:scene.duration*CIN_SPEED;
@@ -300,7 +292,7 @@ function cinTick(now){
 }
 
 function navigateFilm(delta){
- if(!story?.cinema||story.finished||story.phase==='collection')return;
+ if(!story?.cinema||story.finished)return;
  const sleeping=story.paused||story.waiting;
  if(delta===0){
   if(story.manual)changeSheet(1);

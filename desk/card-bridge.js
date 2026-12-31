@@ -30,7 +30,7 @@
  const $id=id=>document.getElementById(id);
  const batch=$id('batch-upload'),file=$id('batch-file'),play=$id('play-story'),status=$id('status');
  const panel=document.createElement('section');panel.id='desk-flow';panel.className='editor-only desk-flow';
- panel.innerHTML='<h2>年度记忆</h2><p id="desk-count"></p><div id="desk-batch-slot"></div><div class="desk-preview" id="desk-thumbs" aria-label="已选照片"></div><div id="desk-mode-step" class="desk-step" hidden><fieldset class="pace"><legend>翻页方式</legend><label><input type="radio" name="turn" checked>自动放映</label><label><input type="radio" name="turn" id="manual-turn">手动翻页</label></fieldset><p id="gesture-note">约 1 分钟 · 轻点暂停，左右滑动翻页</p><div id="desk-play-slot"></div></div><p id="desk-error" role="status" aria-live="polite"></p>';
+ panel.innerHTML='<h2>年度记忆颜色卡片</h2><p id="desk-count"></p><div id="desk-batch-slot"></div><div class="desk-preview" id="desk-thumbs" aria-label="已选照片"></div><div id="desk-mode-step" class="desk-step" hidden><fieldset class="pace"><legend>翻页方式</legend><label><input type="radio" name="turn" checked>自动放映</label><label><input type="radio" name="turn" id="manual-turn">手动翻页</label></fieldset><p id="gesture-note">约 1 分钟 · 轻点暂停，左右滑动翻页</p><div id="desk-play-slot"></div></div><p id="desk-error" role="status" aria-live="polite"></p>';
  document.querySelector('.workspace').prepend(panel);
  $id('desk-batch-slot').append(batch,file);$id('desk-play-slot').append(play);
  batch.classList.add('primary');play.classList.add('primary');
@@ -167,6 +167,13 @@
   }
  }
  new MutationObserver(()=>{if(document.body.dataset.playing!=='true')update()}).observe(document.body,{attributes:true,attributeFilter:['data-playing']});
- window.MemoryDeskBridge={state:()=>MemoryStory.getState(),isPreview:()=>!!story?.preview,photoCount:count,colors:()=>storyOrder.map(k=>({name:STORY.scenes[k].name,rgb:STORY.scenes[k].rgb})),spread:()=>storyOrder.map(k=>CIN.media[k]?.original),photoUrls:()=>storyOrder.map(k=>photos[k]||null),exit:()=>MemoryStory.leave()};
+ function recapFrames(){
+  return (story?.order||storyOrder).map(key=>{
+   const card=document.createElement('canvas');card.width=360;card.height=640;
+   renderPage(card,key,1);
+   return card;
+  });
+ }
+ window.MemoryDeskBridge={state:()=>MemoryStory.getState(),isPreview:()=>!!story?.preview,photoCount:count,colors:()=>storyOrder.map(k=>({name:STORY.scenes[k].name,rgb:STORY.scenes[k].rgb})),spread:()=>storyOrder.map(k=>CIN.media[k]?.original),photoUrls:()=>storyOrder.map(k=>photos[k]||null),recapFrames,exit:()=>MemoryStory.leave()};
  update();
 })();
