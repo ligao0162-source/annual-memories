@@ -167,6 +167,6 @@
   }
  }
  new MutationObserver(()=>{if(document.body.dataset.playing!=='true')update()}).observe(document.body,{attributes:true,attributeFilter:['data-playing']});
- window.MemoryDeskBridge={state:()=>MemoryStory.getState(),photoCount:count,colors:()=>storyOrder.map(k=>({name:STORY.scenes[k].name,rgb:STORY.scenes[k].rgb})),spread:()=>storyOrder.map(k=>CIN.media[k]?.original),photoUrls:()=>storyOrder.map(k=>photos[k]||null),exit:()=>MemoryStory.leave()};
+ window.MemoryDeskBridge={state:()=>MemoryStory.getState(),isPreview:()=>!!story?.preview,photoCount:count,colors:()=>storyOrder.map(k=>({name:STORY.scenes[k].name,rgb:STORY.scenes[k].rgb})),spread:()=>storyOrder.map(k=>CIN.media[k]?.original),photoUrls:()=>storyOrder.map(k=>photos[k]||null),exit:()=>MemoryStory.leave()};
  update();
 })();

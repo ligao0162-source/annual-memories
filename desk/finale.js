@@ -41,11 +41,17 @@ const paint=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r
 window.MemoryFinale={
  bind(frame,swap,reveal){
   if(frame.dataset.bound)return;frame.dataset.bound='1';
+  let videoShare;
+  import('./share-video.js').then(({createVideoShare})=>{videoShare=createVideoShare(frame)}).catch(()=>{});
   frame.addEventListener('load',()=>{
    const win=frame.contentWindow,memory=document.getElementById('memory');
-   win.addEventListener('film-start',()=>memory.classList.add('cinema'));
-   win.addEventListener('film-exit',()=>memory.classList.remove('cinema'));
+   win.addEventListener('film-start',()=>{
+    memory.classList.add('cinema');
+    if(!win.MemoryDeskBridge.isPreview?.())videoShare?.start();
+   });
+   win.addEventListener('film-exit',()=>{memory.classList.remove('cinema');videoShare?.cancel()});
    win.addEventListener('film-finish',()=>{
+    void videoShare?.finish(document.querySelector('#blessing h2').textContent);
     this.play(swap,reveal,win.MemoryDeskBridge.spread())
    })
   })

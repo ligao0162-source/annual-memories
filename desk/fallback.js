@@ -32,7 +32,7 @@ document.addEventListener('keydown',e=>{if(filmActive)return;if(e.key.toLowerCas
 const frame=$('film');
 function launchBook(){if(changing||filmActive)return;if(!bookOpen){bookOpen=true;show('open');setTimeout(launchMemory,650)}else launchMemory()}
 $('open-book').onclick=launchBook;$('again').onclick=launchMemory;
-function launchMemory(){filmActive=true;$('memory').hidden=false;$('blessing').hidden=true;$('desk').setAttribute('aria-hidden','true');if(!frameLoaded){frame.src='card.html?from=desk&v=8lite';frameLoaded=true}
+function launchMemory(){filmActive=true;$('memory').hidden=false;$('blessing').hidden=true;$('desk').setAttribute('aria-hidden','true');if(!frameLoaded){frame.src='card.html?from=desk&v=8lite-share';frameLoaded=true}
  MemoryFinale.bind(frame,()=>returnToDesk(true,true),showBlessing)}
 function showBlessing(){$('blessing').classList.add('celebrate');$('blessing').hidden=false;$('hint').textContent='回忆已珍藏 · 2027，万事如意'}
 function returnToDesk(success,deferBlessing=false){if(!filmActive)return;let bridge=frame.contentWindow?.MemoryDeskBridge;try{if(bridge?.state().playing)bridge.exit()}catch{}filmActive=false;$('memory').hidden=true;$('memory').classList.remove('cinema');$('desk').removeAttribute('aria-hidden');bookOpen=true;finished=finished||success;show('open',true);$('blessing').hidden=!success||deferBlessing;if(success){$('hotspot').hidden=true;if(!deferBlessing)showBlessing()}}

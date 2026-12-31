@@ -54,6 +54,8 @@ body:has(#memory:not([hidden])) #desk{visibility:visible;pointer-events:none;fil
 #blessing{top:max(5dvh,env(safe-area-inset-top));width:100%;min-width:0;padding:2dvh 0 3dvh}
 #blessing h2{white-space:nowrap;font-size:min(8.15vw,6.2dvh,48px);letter-spacing:.055em;margin:0 0 min(2dvh,16px);line-height:1.45}
 #blessing button,.memory-bar button{font-size:14px}
+#share-memory{margin:4px;background:#fff2ddb5}
+#share-memory-status{margin:6px 0 0;color:#745b52;font-size:12px}
 #memory-finale-fog:not([hidden]){pointer-events:auto}
 body:has(#memory.cinema) #desk{visibility:hidden;filter:none}
 @media(max-height:500px){#blessing{top:1dvh}#blessing h2{margin-bottom:1dvh}#blessing button{font-size:13px;padding:4px 12px}.controls{bottom:9px}.controls button{padding:8px 16px}}
