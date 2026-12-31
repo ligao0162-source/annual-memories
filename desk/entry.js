@@ -5,6 +5,5 @@ window.revealRoom=()=>{
   setTimeout(()=>picture.remove(),340);
  }));
 };
-const probe=document.createElement('canvas');const gl=probe.getContext('webgl2');
-if(gl&&!new URLSearchParams(location.search).has('compat')){gl.getExtension('WEBGL_lose_context')?.loseContext();import('./desk.js').catch(err=>{console.warn('Using compatibility view',String(err));import('./fallback.js')})}
-else import('./fallback.js');
+// Lite is always the normal entry: no WebGL or model download.
+import('./fallback.js?v=8lite');

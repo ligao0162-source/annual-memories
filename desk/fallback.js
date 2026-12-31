@@ -10,7 +10,7 @@ const style=document.createElement('style');style.textContent='#fallback-stage{p
 $('world').hidden=true;
 const stage=document.createElement('div');stage.id='fallback-stage';stage.style.gridTemplateColumns='minmax(0,1fr)';stage.innerHTML='<div id="fallback-view"><img id="fallback-photo" alt="Blender渲染的原3D书桌"></div>';document.getElementById('desk').prepend(stage);
 const choices=document.createElement('div');choices.id='view-choice';choices.innerHTML='<button id="rotate-view">切换角度</button>';stage.after(choices);
-const badge=document.createElement('span');badge.id='compat-badge';badge.textContent='兼容模式 · Blender多角度实景';stage.after(badge);
+const badge=document.createElement('span');badge.id='compat-badge';badge.textContent='轻量模式';stage.after(badge);
 let meta={},view='front',finished=false,bookOpen=false,filmActive=false,returning=false,frameLoaded=false,changing=false,toastTimer=null;
 let memoryPhotos=[];
 const imageFiles={front:'room.webp',side:'room-near.webp',top:'top.webp',open:'open.webp'};
@@ -53,7 +53,7 @@ document.addEventListener('keydown',e=>{if(filmActive)return;if(e.key.toLowerCas
 const frame=$('film');
 function launchBook(){if(changing||filmActive)return;if(!bookOpen){bookOpen=true;show('open');setTimeout(launchMemory,650)}else launchMemory()}
 $('open-book').onclick=launchBook;$('again').onclick=launchMemory;
-function launchMemory(){filmActive=true;returning=false;$('memory').hidden=false;$('blessing').hidden=true;$('desk').setAttribute('aria-hidden','true');if(!frameLoaded){frame.src='card.html?from=desk';frameLoaded=true}
+function launchMemory(){filmActive=true;returning=false;$('memory').hidden=false;$('blessing').hidden=true;$('desk').setAttribute('aria-hidden','true');if(!frameLoaded){frame.src='card.html?from=desk&v=8lite';frameLoaded=true}
  MemoryFinale.bind(frame,()=>returnToDesk(true,true),showBlessing)}
 function showBlessing(){$('blessing').classList.add('celebrate');$('blessing').hidden=false;$('hint').textContent='回忆已珍藏 · 2027，万事如意'}
 function returnToDesk(success,deferBlessing=false){if(!filmActive)return;let bridge=frame.contentWindow?.MemoryDeskBridge;try{if(success)memoryPhotos=MemoryFinale.pages;if(bridge?.state().playing)bridge.exit()}catch{}filmActive=false;$('memory').hidden=true;$('memory').classList.remove('cinema');$('desk').removeAttribute('aria-hidden');bookOpen=true;finished=finished||success;show('open',true);$('blessing').hidden=!success||deferBlessing;if(success){$('hotspot').hidden=true;if(!deferBlessing)showBlessing()}}
