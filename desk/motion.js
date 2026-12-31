@@ -3,15 +3,15 @@
 const motifs = {};
 const printFiles = ["assets/ed34a01c2d212bac.png","assets/01658e90dfc5a27c.png","assets/ea97a400260368f6.png","assets/e98c9e2f2b3016c6.png","assets/09ff0fd376eca125.png","assets/81899495b2323a85.png"];
 const ornaments = {
- begin: [[1,72,756,154,-.32],[0,624,484,152,.36]],
- heal: [[0,94,712,152,-.14],[3,608,490,152,.15],[4,470,784,56,-.2]],
- passion: [[2,83,724,161,-.26],[1,633,466,148,.42]],
+ begin: [],
+ heal: [[0,94,712,132,-.14]],
+ passion: [],
  courage: [],
- growth: [[1,105,476,165,-.33],[0,587,520,150,.18],[4,164,765,55,.32]],
- ease: [[0,110,520,176,-.26],[3,582,527,165,.12]],
- together: [[3,152,497,131,-.23],[0,611,733,176,.29],[4,528,510,49,-.23]],
- shine: [[3,114,496,122,-.3],[1,576,753,133,.18]],
- keepsake: [[2,111,498,152,-.21],[0,617,490,151,.2]]
+ growth: [[4,164,765,55,.32]],
+ ease: [],
+ together: [],
+ shine: [],
+ keepsake: []
 };
 const carriers={
  begin:'hero-left',romance:'butterfly1',freedom:'bird1',ambition:'deck1',
@@ -26,11 +26,11 @@ async function prepareLayers(order,jobs){
   if(!ornaments[key])continue;
   for(const [id,part] of Object.entries(layerManifest[key])){
    jobs.push(async()=>{
-    CIN.assets[key][id]={box:part.box,img:await decodeImage(part.file)};
+    CIN.assets[key][id]=await cardTexture(key,id,part.file,part.box);
    });
   }
  }
- for(const id of [0,1,2,3,4]){
+ for(const id of new Set(order.flatMap(key=>(ornaments[key]||[]).map(([id])=>id)))){
   if(!motifs[id])jobs.push(async()=>{motifs[id]=await decodeImage(printFiles[id])});
  }
 }
@@ -193,7 +193,7 @@ function turningEdge(ctx,to,t,backward){
  ctx.save();
  ctx.clip(path);
  const zoom=1+.052*(1-f);
- ctx.translate(360,640);ctx.scale(zoom,zoom);ctx.drawImage(next,-360,-640);
+ ctx.translate(360,640);ctx.scale(zoom,zoom);ctx.drawImage(next,-360,-640,CIN.W,CIN.H);
  ctx.restore();
  ctx.save();
  ctx.globalAlpha=wave;
@@ -209,7 +209,7 @@ function flyToken(ctx,from,to,t,backward){
  ctx.clearRect(0,0,720,1280);
  if(reduced()){
   ctx.globalAlpha=ease(t);
-  ctx.drawImage(CIN.slots[1-CIN.current],0,0);ctx.globalAlpha=1;return;
+  ctx.drawImage(CIN.slots[1-CIN.current],0,0,CIN.W,CIN.H);ctx.globalAlpha=1;return;
  }
  turningEdge(ctx,to,t,backward);
  const source=CIN.assets[from][carriers[from]],dest=CIN.assets[to][carriers[to]];
@@ -242,7 +242,7 @@ function flyToken(ctx,from,to,t,backward){
 function changeSheet(delta){
  if(!story?.cinema||story.finished||story.phase==='handoff'||story.phase==='collection')return;
  const next=story.index+delta;
- if(next<0)return;
+ if(next<0||(story.preview&&next>=story.order.length))return;
  story.waiting=false;
  story.paused=false;
  if(next>=story.order.length){
@@ -258,7 +258,7 @@ function changeSheet(delta){
  const nextCanvas=CIN.slots[1-CIN.current];
  renderPage(nextCanvas,story.order[next],reduced()?1:0);
  const layer=$('flight-layer');
- layer.getContext('2d').clearRect(0,0,720,1280);
+ filmContext(layer).clearRect(0,0,CIN.W,CIN.H);
  layer.style.visibility='visible';
 }
 
@@ -276,7 +276,7 @@ function cinTick(now){
   const t=u(elapsed,0,reduced()?340:1130);
   CIN.metrics.transitionFrames++;
   const next=story.destination;
-  flyToken($('flight-layer').getContext('2d'),theme,story.order[next],t,next<story.index);
+  flyToken(filmContext($('flight-layer')),theme,story.order[next],t,next<story.index);
   if(t===1){CIN.current=1-CIN.current;enterCin(next)}
  }else if(story.phase==='collection'){
   const progress=reduced()?1:u(elapsed,0,1520);

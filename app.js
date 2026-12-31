@@ -1020,6 +1020,7 @@ globalThis.MemoryStory=Object.freeze({version:2,assignByColor,begin:beginStory,l
 // No SVG insertion, layout read, image decode or user-photo modification during transitions.
 const CIN_SPEED=.54;
 const embedded=document.documentElement.dataset.deskFlow==='true';
+const localCardPreview=['127.0.0.1','localhost','[::1]'].includes(location.hostname);
 function signalFilm(type){if(embedded)window.dispatchEvent(new Event('film-'+type))}
 const composition={
  // Inner paper limits in the existing 720 × 1280 artwork, below each title.
@@ -1040,7 +1041,31 @@ function sprite(ctx,key,id,p={}){
  ctx.save();ctx.globalAlpha*=p.a??1;ctx.translate(px+(p.x||0),py+(p.y||0));ctx.rotate((p.r||0)*Math.PI/180);ctx.scale(p.sx??p.s??1,p.sy??p.s??1);ctx.translate(-px,-py);ctx.drawImage(o.img,x,y,w,h);ctx.restore();
  if(CIN.metrics)CIN.metrics.draws++;
 }
-function containPhoto(ctx,img,x,y,w,h){if(!img)return;const f=Math.min(w/img.width,h/img.height),dw=img.width*f,dh=img.height*f;ctx.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh)}
+function containPhoto(ctx,img,x,y,w,h,mat=false,finish){
+ if(!img)return;
+ const inset=mat?5:0;
+ const f=Math.min((w-2*inset)/img.width,(h-2*inset)/img.height),dw=img.width*f,dh=img.height*f;
+ const left=x+(w-dw)/2,top=y+(h-dh)/2;
+ if(mat){
+  ctx.save();
+  ctx.fillStyle='#fff1d9';
+  if(finish){
+   const paper=ctx.createLinearGradient(left,top,left+dw,top+dh);
+   paper.addColorStop(0,'#fff8e9');
+   paper.addColorStop(.57,'#f7e8ce');
+   paper.addColorStop(1,'#e6cdb1');
+   ctx.fillStyle=paper;
+  }
+  ctx.fillRect(left-inset,top-inset,dw+2*inset,dh+2*inset);
+  ctx.shadowColor='transparent';
+  ctx.strokeStyle=finish?finish.tone:'#ab805b';
+  ctx.lineWidth=.7;
+  ctx.strokeRect(left-inset+1,top-inset+1,dw+2*inset-2,dh+2*inset-2);
+  ctx.restore();
+  ctx.shadowColor='transparent';
+ }
+ ctx.drawImage(img,left,top,dw,dh)
+}
 function currentPhoto(ctx,key,p={},mode='original'){
  if(CIN.deferPhoto){CIN.photoPose={key,p,mode};return}
  const state=subjectState[key],person=state.mode==='cutout',asset=CIN.media[key]||{};
@@ -1053,7 +1078,7 @@ function currentPhoto(ctx,key,p={},mode='original'){
    // Full native aspect ratio; geometry is centered without a fixed frame, crop or occluding decoration.
    const [x,y,w,h]=composition[key];
    ctx.shadowColor='rgba(74,47,41,.22)';ctx.shadowBlur=6;ctx.shadowOffsetY=3;
-   if(!person)containPhoto(ctx,im,x,y,w,h);
+   if(!person)containPhoto(ctx,im,x,y,w,h,true,cardFinishes[key]);
    else if(state.media){
     const b=computeSubjectPlacement(state.media,{maxWidth:w,maxHeight:h,center:x+w/2,baseline:y+h},state.scale);
     ctx.drawImage(im,b.x,b.y,b.w,b.h)
@@ -1139,10 +1164,17 @@ function drawGeneric(ctx,key,t,idle,skip,react){
  if(front&&skip!=='front')sprite(ctx,key,'front',{y:40*(1-open),a:.55+.45*open});
  if(st.mode==='cutout'&&st.profile==='half'&&front)sprite(ctx,key,'half');
 }
+function filmContext(cv,alpha=true){
+ const ctx=cv.getContext('2d',{alpha});
+ ctx.setTransform(cv.width/CIN.W,0,0,cv.height/CIN.H,0,0);
+ ctx.imageSmoothingQuality='high';
+ return ctx;
+}
 function renderPage(cv,key,t=1,idle=0,skip='',react=0,gallery=0){
- const ctx=cv.getContext('2d',{alpha:false});ctx.globalAlpha=1;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,720,1280);sprite(ctx,key,'base');
+ const ctx=filmContext(cv,false);ctx.globalAlpha=1;ctx.clearRect(0,0,CIN.W,CIN.H);sprite(ctx,key,'base');
  CIN.photoPose=null;CIN.deferPhoto=document.documentElement.dataset.deskFlow==='true';
  if(key==='romance')drawRomance(ctx,key,t,idle,skip,react);else if(key==='freedom')drawFreedom(ctx,key,t,idle,skip,react);else if(key==='ambition')drawAmbition(ctx,key,t,idle,skip,react);else drawGeneric(ctx,key,t,idle,skip,react);
+ if(embedded)drawFinish(ctx,key,t);
  CIN.deferPhoto=false;if(CIN.photoPose){const p=CIN.photoPose;currentPhoto(ctx,p.key,{...p.p,a:(p.p.a??1)*(1-ease(gallery))},p.mode)}
  if(key==='keepsake'&&gallery>0){
  ctx.save();ctx.globalAlpha=ease(gallery);sprite(ctx,key,'album');
@@ -1172,12 +1204,27 @@ async function playbackImage(url){
  context.drawImage(image,0,0,canvas.width,canvas.height);
  return canvas;
 }
-async function preload(order){
+function placeholderPhoto(key,index){
+ const c=document.createElement('canvas');
+ [c.width,c.height]=[[640,480],[480,640],[560,560]][index%3];
+ const ctx=c.getContext('2d'),{width:w,height:h}=c;
+ const gradient=ctx.createLinearGradient(0,0,w,h);
+ gradient.addColorStop(0,'#fff0db');
+ gradient.addColorStop(1,'rgb('+STORY.scenes[key].rgb.join(',')+')');
+ ctx.fillStyle=gradient;ctx.fillRect(0,0,w,h);
+ ctx.strokeStyle='#836558';ctx.lineWidth=2;ctx.strokeRect(18,18,w-36,h-36);
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#624b47';
+ ctx.font='52px Georgia';ctx.fillText(String(index+1).padStart(2,'0'),w/2,h/2-22);
+ ctx.font='25px "Microsoft YaHei", sans-serif';ctx.fillText('测试占位图',w/2,h/2+37);
+ return c;
+}
+async function preload(order,preview=false){
  const before=performance.now();CIN.assets={};CIN.media={};
  const jobs=[];
- for(const key of order){
+ for(const [index,key] of order.entries()){
   CIN.assets[key]={};CIN.media[key]={};
-  for(const [id,item] of Object.entries(RASTER.scenes[key]))if(!embedded||!['frame','half'].includes(id)&&!(ornaments[key]&&id==='front'))jobs.push(async()=>{CIN.assets[key][id]={...item,img:await decodeImage(RASTER.data[item.file])}});
+  for(const [id,item] of Object.entries(RASTER.scenes[key]))if(!embedded||!['frame','half'].includes(id)&&!(ornaments[key]&&id==='front'))jobs.push(async()=>{CIN.assets[key][id]=await cardTexture(key,id,RASTER.data[item.file],item.box)});
+  if(preview){CIN.media[key].original=placeholderPhoto(key,index);continue}
   if(photos[key]&&subjectState[key].mode!=='cutout')jobs.push(async()=>{CIN.media[key].original=await playbackImage(photos[key])});
   const st=subjectState[key];if(st.media&&st.mode==='cutout')jobs.push(async()=>{CIN.media[key].cutout=await playbackImage(st.media.url)});
  }
@@ -1190,15 +1237,22 @@ function createMetrics(ms){return {preloadMs:Math.round(ms),raf:[],cpu:[],draws:
 function enterCin(index){
  story.waiting=false;story.collected=false;story.index=index;theme=story.order[index];story.opened.add(theme);CIN.metrics.sceneEntries++;story.phase='entry';story.elapsed=0;story.lastDraw=-99;story.react=0;story.lastStamp=null;
  resetSlot(CIN.slots[CIN.current]);CIN.slots[1-CIN.current].style.visibility='hidden';$('flight-layer').style.visibility='hidden';renderPage(CIN.slots[CIN.current],theme,reduced()?1:0);
+ if(story.preview)signalFilm('preview-page');
 }
-async function cinBegin(short=false){
+async function cinBegin(short=false,preview=false){
+ if(preview&&!localCardPreview)return;
  if(story||switching||CIN.loading||$('batch-upload').disabled||mediaPending)return;
  CIN.loading=true;const locked=[...document.querySelectorAll('button,input,select')].map(el=>[el,el.disabled]);for(const [el] of locked)el.disabled=true;$('play-story').disabled=true;$('play-three').disabled=true;$('status').textContent='准备画面与照片…';
- const order=short?['romance','freedom','ambition']:storyOrder.slice();
+ const order=short?['romance','freedom','ambition']:(preview?STORY.order:storyOrder).slice();
  try{
- const ms=await preload(order);active=null;paused=false;++storySerial;
+ const ms=await preload(order,preview);active=null;paused=false;++storySerial;
  CIN.slots=[$('cin-a'),$('cin-b')];CIN.current=0;CIN.metrics=createMetrics(ms);
- story={serial:storySerial,order,index:0,elapsed:0,opened:new Set(),finished:false,cinema:true,manual:!!$('manual-turn')?.checked};
+ const scale=embedded?Math.max(1,Math.min(1.25,innerWidth*devicePixelRatio/CIN.W)):1;
+ for(const canvas of [...CIN.slots,$('flight-layer')]){
+  canvas.width=Math.round(CIN.W*scale);
+  canvas.height=Math.round(CIN.H*scale);
+ }
+ story={serial:storySerial,order,index:0,elapsed:0,opened:new Set(),finished:false,cinema:true,preview,manual:preview||!!$('manual-turn')?.checked};
  document.body.dataset.playing='true';document.body.dataset.cinema='true';if(!embedded)try{history.pushState({memoryStory:true},'')}catch{}
  for(const node of document.querySelectorAll('.editor-only'))node.hidden=true;layout(true);$('cinema').hidden=false;
  enterCin(0);

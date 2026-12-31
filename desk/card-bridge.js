@@ -9,7 +9,9 @@
  body.desk-flow-mode:not([data-playing=true]) .workspace{width:100%;display:grid;justify-items:center;min-height:calc(100dvh - 24px);align-content:center}
  body.desk-flow-mode .editor-only:not(.desk-flow){display:none!important}
  body.desk-flow-mode:not([data-playing=true]) #theater{display:none!important}
- body.desk-flow-mode .desk-flow{width:min(100%,520px);padding:clamp(28px,7vw,52px) clamp(20px,6vw,40px);text-align:center;background:#fff9edbb;border:1px solid #bda38d8c;border-radius:22px;box-shadow:0 12px 48px #927e6820}
+ body.desk-flow-mode .desk-flow{position:relative;width:min(100%,520px);padding:clamp(28px,7vw,52px) clamp(20px,6vw,40px);text-align:center;background:linear-gradient(145deg,#fff8e9,#f0dfd1);border:1px solid #b39278;border-radius:22px;box-shadow:0 12px 48px #62464140,inset 0 1px #fffaf0}
+ .desk-flow::before{content:"";position:absolute;inset:6px;border:1px solid #b99b7770;border-radius:16px;pointer-events:none}
+ .desk-flow::after{content:"";position:absolute;top:6px;left:50%;width:58px;height:1px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,#a77a54,transparent);pointer-events:none}
  .desk-flow h2{font-size:clamp(26px,5vw,40px);font-weight:500;color:#765767;font-family:"Songti SC","STSong",Georgia,serif;letter-spacing:.13em;margin:0 0 22px}
  .desk-flow .desk-step>p{color:#826c6c;font-size:13px;line-height:1.8;margin:12px 0 22px}
  .desk-flow button{min-height:44px;font-size:15px;line-height:1.3;padding:10px 22px;margin:4px;border-radius:28px}
@@ -33,6 +35,7 @@
  $id('desk-batch-slot').append(batch,file);$id('desk-play-slot').append(play);
  batch.classList.add('primary');play.classList.add('primary');
  const error=$id('desk-error'),countLabel=$id('desk-count'),modeStep=$id('desk-mode-step'),thumbs=$id('desk-thumbs');
+ let previewButton;
  panel.querySelector('.pace').onchange=()=>{
   $id('gesture-note').textContent=$id('manual-turn').checked?'轻点或左滑下一幕，右滑回看':'约 1 分钟 · 轻点暂停，左右滑动翻页';
  };
@@ -90,6 +93,7 @@
   countLabel.textContent=total===0?'选择你的十二张照片':total>12?'已选 '+total+' 张 · 删除 '+(total-12)+' 张即可继续':'已选 '+total+' / 12 张';
   batch.textContent=total?'继续添加照片':'选择照片';
   batch.disabled=!!busy;play.disabled=!ready()||!!busy;play.textContent=busy?'准备中…':'播放年度记忆';
+  if(previewButton)previewButton.disabled=!!busy;
   renderThumbnails();
  }
  async function prepare(){
@@ -118,6 +122,50 @@
   setError('正在准备年度记忆…');if(parent!==window)parent.document.getElementById('return-desk').disabled=true;
   await MemoryStory.begin();if(parent!==window)parent.document.getElementById('return-desk').disabled=false;if(!MemoryStory.getState().playing){setError(status.textContent||'暂时无法播放，请重试。');update()}
  };
+ if(localCardPreview){
+  previewButton=document.createElement('button');
+  previewButton.type='button';previewButton.id='preview-cards';
+  previewButton.textContent='用占位图试阅十二幕';
+  batch.after(previewButton);
+  const nav=document.createElement('nav');
+  nav.id='preview-navigation';nav.hidden=true;nav.setAttribute('aria-label','测试贺卡翻页');
+  nav.innerHTML='<button type="button">上一幕</button><span aria-live="polite"></span><button type="button">下一幕</button><button type="button">退出试阅</button>';
+  document.body.append(nav);
+  const [prev,next,exit]=nav.querySelectorAll('button');
+  const label=nav.querySelector('span');
+  const navStyle=document.createElement('style');
+  navStyle.textContent=`
+   #preview-navigation{position:fixed;z-index:10;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:3px 5px;background:#2a2422e8;color:#fff1da;border-radius:28px;white-space:nowrap;font-size:12px}
+   #preview-navigation button{min-height:36px}
+   #preview-navigation span{padding:0 4px}
+  `;
+  document.head.append(navStyle);
+  for(const type of ['pointerdown','pointerup'])nav.addEventListener(type,e=>e.stopPropagation());
+  nav.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')e.stopPropagation()});
+  prev.onclick=()=>navigateFilm(-1);
+  next.onclick=()=>navigateFilm(1);
+  exit.onclick=()=>MemoryStory.leave();
+  function syncPreviewPage(){
+   const {index,order}=MemoryStory.getState();
+   label.textContent=(index+1)+' / '+order.length;
+   prev.disabled=index===0;
+   next.disabled=index===order.length-1;
+  }
+  window.addEventListener('film-preview-page',syncPreviewPage);
+  window.addEventListener('film-exit',()=>{nav.hidden=true;previewButton.focus()});
+  previewButton.onclick=async()=>{
+   if(busy)return;
+   setError('正在准备测试贺卡…');
+   await cinBegin(false,true);
+   nav.hidden=!story?.preview;
+   if(nav.hidden)setError(status.textContent||'暂时无法打开测试贺卡，请重试。');
+   else{syncPreviewPage();next.focus({preventScroll:true})}
+   update();
+  };
+  if(parent===window&&new URLSearchParams(location.search).get('test')==='cards'){
+   window.addEventListener('load',()=>previewButton.click(),{once:true});
+  }
+ }
  new MutationObserver(()=>{if(document.body.dataset.playing!=='true')update()}).observe(document.body,{attributes:true,attributeFilter:['data-playing']});
  window.MemoryDeskBridge={state:()=>MemoryStory.getState(),photoCount:count,colors:()=>storyOrder.map(k=>({name:STORY.scenes[k].name,rgb:STORY.scenes[k].rgb})),spread:()=>storyOrder.map(k=>CIN.media[k]?.original),photoUrls:()=>storyOrder.map(k=>photos[k]||null),exit:()=>MemoryStory.leave()};
  update();
