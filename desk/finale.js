@@ -98,6 +98,11 @@ window.MemoryFinale={
    });
    win.addEventListener('film-exit',()=>{memory.classList.remove('cinema');videoShare?.cancel()});
    win.addEventListener('film-finish',()=>{
+    const playback=win.MemoryDeskBridge.state();
+    if(location.origin==='https://ligao0162-source.github.io'&&
+       playback.order.length===12&&playback.opened.length===12&&!win.MemoryDeskBridge.isPreview?.()){
+     void import('./usage.js').then(({reportCompletion})=>reportCompletion()).catch(()=>{});
+    }
     this.play(swap,reveal,win.MemoryDeskBridge.spread(),videoShare,win.MemoryDeskBridge.recapFrames?.()||[],frame)
    })
   })
